@@ -1,82 +1,103 @@
-# ماركت - Market POS
+# Market POS
 
-نظام كاشير سوبر ماركت أوفلاين بالكامل (Python + PySide6 + SQLite) لـ Windows 10 (1809+) و Windows 11 بنسخة 64-bit.
+An offline-first supermarket point-of-sale system with an Arabic (RTL) interface, built for 64-bit Windows 10 (1809+) and Windows 11.
 
-## التشغيل
+**Stack:** Python 3.13 · PySide6 · SQLite · ESC/POS
+
+## Features
+
+### Sales
+- Categories and products, search by name, barcode scanning (multiple barcodes per product), weighing-scale barcodes, product options and add-ons
+- Manual sale for unregistered items, per-product tax, item discounts (manager password required)
+- Cash, card (recorded as a payment method) or customer credit
+- Hold and resume invoices, on-screen keyboard for touch screens
+- ESC/POS receipt printing (rendered as an image) and cash drawer support, with a simulation mode when no printer is configured
+
+### Returns and cancellations
+- **Returns:** cashiers can return invoices from their own open shift only; managers can return any invoice
+- **Cancellation (manager only):** for a completed invoice in an open shift, with a mandatory reason. The invoice stays on record with the reason and the manager's name
+
+### Management
+- Products and stock, users, settings, customer debt ledger, expenses
+- Suppliers: visit days, balances and daily reminders
+- Reports: daily, monthly, shifts, payment methods, returns, profit and loss, expenses, debts, stock, stock sales, slow-moving items and audit log, with Excel export
+- Dark mode
+
+## Getting started
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-أول دخول: `admin` / `admin123`، والبرنامج بيجبرك تغيّر كلمة السر. الكاشيرية بيضيفهم المدير من شاشة المستخدمين.
+First login is `admin` / `admin123`. The app forces a password change on that first login. Managers add cashiers from the users screen.
 
-الاختبارات: `pip install -r requirements-dev.txt` ثم `pytest`.
-البناء لملف exe: شغّل `build_exe.bat` (Python 3.13)، وانسخ مجلد `dist\market_pos` كامل.
+### Tests
 
-## الأدوار
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-- **الكاشير**: بيفتح شِفت وبيبيع. أزرار الإدارة بتفتح له بس بكلمة سر المدير.
-- **المدير**: شاشة إدارة بدون بيع وبدون شِفت.
-- بعد 5 كلمات سر غلط بينقفل الدخول (أو موافقة المدير) 60 ثانية، والمحاولات بتنسجل بسجل العمليات.
+### Building the executable
 
-## الموجود بالبرنامج
+Run `build_exe.bat` (Python 3.13), then copy the **whole** `dist\market_pos` folder to the target machine.
 
-**البيع**
-- فئات ومنتجات، بحث بالاسم، ماسح باركود (وأكثر من باركود للمنتج)، باركود الميزان، خيارات وإضافات للمنتج.
-- بيع يدوي لصنف مش مسجل، ضريبة خاصة لكل منتج، خصم على الصنف بكلمة سر المدير.
-- دفع كاش أو شبكة أو دين. تعليق الفاتورة واسترجاعها. لوحة مفاتيح على الشاشة للمس.
-- طباعة الإيصال (ESC/POS كصورة) وفتح الدرج. بدون طابعة محددة بيشتغل بوضع المحاكاة.
+## Roles
 
-**الفواتير**
-- **مرتجع**: الكاشير بيرجّع فواتير شِفته المفتوح بس، والمدير أي فاتورة.
-- **إلغاء** (للمدير): لفاتورة مكتملة من شِفت مفتوح، مع سبب إجباري. الفاتورة بتضل بالسجل مع السبب واسم المدير، وما في حذف نهائي.
+| Role | Access |
+|---|---|
+| Cashier | Opens a shift and sells. Management buttons require the manager's password |
+| Manager | Management screen only, with no selling and no shift |
 
-**الإدارة**
-- المنتجات والمخزون، المستخدمين، الإعدادات، دفتر الديون، المصاريف، الموردين (أيام الزيارة والذمم وتذكير يومي).
-- التقارير: يومي، شهري، شِفتات، طرق الدفع، مرتجعات، ربح/خسارة، مصاريف، ديون، مخزون، مبيعات المخزون، بضاعة راكدة، سجل العمليات. مع تصدير Excel.
-- الوضع الليلي.
+After 5 wrong passwords, login (or manager approval) is locked for 60 seconds. Attempts are written to the audit log.
 
-**الاختصارات**: F1 بحث، F2 بيع يدوي، F3 كاش، F4 شبكة، F5 فواتيري، F6 فتح الدرج، F7 مرتجع، F8 تعليق، F9 المعلقة، F10 إعادة طباعة، F11 قائمة الاختصارات، Esc مسح السلة.
+## Keyboard shortcuts
 
-## البيانات
+| Key | Action | Key | Action |
+|---|---|---|---|
+| F1 | Search | F7 | Return |
+| F2 | Manual sale | F8 | Hold invoice |
+| F3 | Cash | F9 | Held invoices |
+| F4 | Card | F10 | Reprint |
+| F5 | My invoices | F11 | Shortcut list |
+| F6 | Open drawer | Esc | Clear cart |
 
-القاعدة بـ `%APPDATA%\market_pos\supermarket_pos.db`، والسجلات بـ `logs\` بنفس المجلد.
+## Data
 
-المبالغ محفوظة **أعداد صحيحة بالفلس** (الدينار = 1000 فلس). الإدخال والحساب والعرض بثلاث خانات عشرية (مثلاً 0.125). ما في تقريب تلقائي للمبلغ النقدي لأقرب قطعة نقدية.
+The database is stored at `%APPDATA%\market_pos\supermarket_pos.db`, with logs in the `logs\` folder next to it.
 
-ترقية القاعدة تلقائية عند التشغيل، وقبلها نسخة بـ `backups\premigration\`.
-**ما ترجع لنسخة أقدم من البرنامج على قاعدة مترقية**: رح تعرض المبالغ مضروبة بـ 1000.
+**Money is stored as integers in fils** (1 JOD = 1000 fils). Input, calculation and display use three decimal places (for example, 0.125). Cash amounts are not automatically rounded to the nearest coin.
 
-## النسخ الاحتياطي
+The database is migrated automatically at startup, after a backup is saved to `backups\premigration\`.
 
-- متى: أول تشغيل باليوم، وعند إقفال كل شِفت، ومن زر "نسخ الآن" بالإعدادات.
-- وين: `backups\` (آخر 60 نسخة)، وكمان بمجلد خارجي (فلاشة أو قرص ثاني) إذا حددته بالإعدادات.
-- إذا فشل النسخ بيطلع تنبيه عند الإقفال، وبيضل ظاهر للمدير لحد ما تنجح نسخة.
+> **Warning:** do not run an older version of the app on a migrated database. Amounts would appear multiplied by 1000.
 
-**الاسترجاع**: الإعدادات ← "استرجاع نسخة..." بعد إقفال كل الشِفتات. البرنامج بيفحص الملف، وبيحفظ الوضع الحالي بـ `backups\prerestore\`، وبعدين بيستبدل.
+## Backups
 
-إذا البرنامج ما عم يفتح أصلاً: سكّره، انقل `supermarket_pos.db` و `supermarket_pos.db-wal` و `supermarket_pos.db-shm` لمجلد جانبي، وانسخ ملف النسخة مكان القاعدة باسم `supermarket_pos.db`.
+- **When:** on the first run of each day, at every shift close, and from the "Back up now" button in settings
+- **Where:** `backups\` (last 60 copies), plus an external folder (USB or second disk) if one is configured
+- **On failure:** a warning appears at shift close and stays visible to the manager until a backup succeeds
 
-## هيكلية المشروع
+**Restore:** close all shifts, then use Settings → Restore backup. The app validates the file, saves the current state to `backups\prerestore\`, then replaces the database.
+
+**If the app does not start:** close it, move `supermarket_pos.db`, `supermarket_pos.db-wal` and `supermarket_pos.db-shm` to another folder, then copy a backup file in their place and name it `supermarket_pos.db`.
+
+## Data wipe
+
+The reports, products and all-invoices screens include wipe buttons. They require the manager's password, are blocked while a shift is open, and take a backup first. Wiping reports or everything also clears the audit log.
+
+## Project structure
 
 ```
 main.py
-database/   db_setup.py  migrations.py  money.py  money_migration.py  data_access.py (الواجهة)
-            users.py  catalog.py  shifts.py  orders.py  reports.py  misc.py
-            debts.py  suppliers.py  refunds.py  extra_reports.py  totals.py  throttle.py  access.py
-ui/         pos_screen.py  pos_cart.py  pos_catalog.py  pos_checkout.py  pos_admin.py  pos_dialogs.py
-            return_dialog.py  all_invoices_dialog.py  login_screen.py  shift_screen.py  admin_screen.py
-            products_screen.py  reports_screen.py  settings_screen.py  ...
-utils/      backup.py  printer.py  cash_drawer.py  scale.py  excel_export.py  time_utils.py  app_info.py
+database/   schema, migrations, money handling, data access, domain modules
+ui/         PySide6 screens and dialogs
+utils/      backup, printer, cash drawer, scale, Excel export
 tests/
 ```
 
-## غير موجود
+## Limitations
 
-- واجهة للوصفات (خصم المواد الخام شغال بالبيانات بس)، وللطاولات، ولنقاط الولاء. جداولها موجودة.
-- اختبار على الطابعة والدرج الحقيقيين: اتبع `WINDOWS_TESTING_CHECKLIST.md`.
-
-## وضع التطوير
-
-أزرار المسح (التقارير، المنتجات، كل الفواتير) بتطلب كلمة سر المدير.
+- No UI for recipes, tables or loyalty points. The database tables exist, and raw-material deduction works at the data level only
+- Printer and cash drawer are not yet verified on physical hardware. See `WINDOWS_TESTING_CHECKLIST.md`
